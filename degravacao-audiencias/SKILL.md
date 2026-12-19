@@ -72,6 +72,7 @@ python3 scripts/transcrever.py trabalho/X/audio/<arquivo>.wav --glossario trabal
 Gera `.json` (segmentos e palavras com tempo e confiança), `.srt` e `.txt`. Modelo padrão: `large-v3` (melhor para português jurídico). Em máquina sem GPU, `medium` é o equilíbrio razoável; `small` só para triagem rápida. O script marca automaticamente:
 
 - `[baixa confiança]` — segmento com probabilidade média baixa ou alta taxa de compressão (sinal de alucinação do modelo);
+- `[baixa confiança]` também quando o texto é formado quase só por termos do glossário: em trechos de silêncio, sobretudo no início do arquivo, o modelo tende a "recitar" a lista de nomes. Apague esses trechos e substitua por lacuna;
 - `[inaudível hh:mm:ss]` — trecho com voz detectada e sem texto reconhecível;
 - repetições anômalas (o Whisper às vezes repete a mesma frase em loop no silêncio): são removidas e registradas no log.
 
@@ -93,6 +94,16 @@ Depois, crie o arquivo `falantes.json` (modelo em `assets/falantes-exemplo.json`
 ```bash
 python3 scripts/atribuir_falantes.py trabalho/X/transcricao/<arquivo>.json --diarizacao trabalho/X/diarizacao.json --mapa trabalho/X/falantes.json --saida trabalho/X/transcricao_falantes.json
 ```
+
+**d) Rotulagem por frases** (sem diarização confiável, que é o caso mais comum em CPU): o Whisper costuma juntar pergunta e resposta no mesmo segmento. Divida antes a transcrição em frases, usando os tempos de cada palavra, e rotule por faixas de id:
+
+```bash
+python3 scripts/frases.py trabalho/X/transcricao/<arquivo>.json --saida trabalho/X/frases/<arquivo>.json --listar [--max-palavras 80] [--pausa 0.9]
+```
+
+A listagem imprime `id [hh:mm:ss] texto`. Leia, identifique quem fala pelo conteúdo e grave o mapa com faixas (`"0-4": "JUIZ(A)", "5-9": "TESTEMUNHA (Fulano)"`). O `atribuir_falantes.py` aceita faixas `a-b` no campo `segmentos` do mapa e funde frases seguidas do mesmo falante num só turno.
+
+Cuidado com a janela em destaque das videoconferências: no Teams, o realce do nome pode permanecer em quem tem o microfone mais sensível ou em quem compartilha a sala, e não em quem fala. Use o realce só como indício, confirmado pelo conteúdo da fala.
 
 Rótulos padronizados (use sempre estes): `JUIZ(A)`, `PROMOTOR(A)`, `ASSISTENTE DE ACUSAÇÃO`, `DEFESA (Dr./Dra. Fulano)`, `DEFENSOR(A) PÚBLICO(A)`, `RÉU/RÉ (Nome)`, `AUTOR(A)`, `RÉ(U) — parte cível`, `PREPOSTO(A)`, `VÍTIMA (Nome)`, `TESTEMUNHA (Nome)`, `INFORMANTE (Nome)`, `PERITO(A)`, `INTÉRPRETE`, `SERVIDOR(A)`, `NÃO IDENTIFICADO`. Quando a identificação for incerta, escreva `[provavelmente]` antes do rótulo. Nunca atribua uma fala a alguém sem base.
 

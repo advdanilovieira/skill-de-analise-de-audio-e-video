@@ -101,6 +101,8 @@ def main():
     desloc = float(meta_audio.get("deslocamento_seg", 0) or 0)
 
     prompt, hotwords = ler_glossario(a.glossario)
+    # palavras do glossário (sem conectivos curtos), para detectar quando o modelo apenas "recita" o glossário
+    vocab_glossario = {t for t in normalizar(hotwords or "").split() if len(t) > 3}
     print(f"Carregando modelo '{a.modelo}' ({a.dispositivo})...", file=sys.stderr)
     try:
         modelo = WhisperModel(a.modelo, device=a.dispositivo, compute_type=a.precisao, cpu_threads=a.threads)
@@ -160,6 +162,11 @@ def main():
             motivos.append("provável ausência de fala")
         if any(h in norm for h in map(normalizar, ALUCINACOES_CONHECIDAS)) and len(norm) < 60:
             motivos.append("frase típica de alucinação do modelo")
+        if vocab_glossario and norm:
+            toks = norm.split()
+            no_glos = sum(1 for t in toks if t in vocab_glossario)
+            if len(toks) >= 4 and no_glos / len(toks) >= 0.7:
+                motivos.append("texto formado quase só por termos do glossário: provável alucinação do modelo")
         palavras = [{"i": round(w.start + desloc, 2), "f": round(w.end + desloc, 2), "w": w.word,
                      "p": round(w.probability, 3)} for w in (s.words or [])]
         duvidosas = [w["w"].strip() for w in palavras if w["p"] < LIMIAR_PALAVRA]

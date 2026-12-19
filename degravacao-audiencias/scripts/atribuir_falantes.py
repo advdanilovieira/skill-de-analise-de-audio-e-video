@@ -12,13 +12,14 @@ Formato de falantes.json (todas as chaves são opcionais):
 {
   "rotulos":   {"FALANTE_00": "JUIZ(A)", "FALANTE_01": "TESTEMUNHA (João da Silva)"},
   "ajustes":   [{"inicio": "00:41:10", "fim": "00:43:02", "falante": "DEFESA (Dr. Fulano)"}],
-  "segmentos": {"152": "PROMOTOR(A)"}
+  "segmentos": {"152": "PROMOTOR(A)", "0-14": "JUIZ(A)"}   (aceita intervalos "a-b")
 }
 Prioridade: "segmentos" > "ajustes" > "rotulos" (diarização) > falante da legenda importada.
 Sem diarização, é possível rotular só com "ajustes" e "segmentos".
 """
 import argparse
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -98,7 +99,15 @@ def main():
     mapa = ler_json(a.mapa) if a.mapa else {}
     rotulos = mapa.get("rotulos", {})
     ajustes = [(ler_tempo(x["inicio"]), ler_tempo(x["fim"]), x["falante"]) for x in mapa.get("ajustes", [])]
-    por_seg = {str(k): v for k, v in mapa.get("segmentos", {}).items()}
+    por_seg = {}
+    for k, v in mapa.get("segmentos", {}).items():
+        k = str(k).strip()
+        m = re.fullmatch(r"(\d+)\s*-\s*(\d+)", k)
+        if m:
+            for n in range(int(m.group(1)), int(m.group(2)) + 1):
+                por_seg[str(n)] = v
+        else:
+            por_seg[k] = v
 
     partes = []
     for s in tr["segmentos"]:
