@@ -165,7 +165,7 @@ def main():
         if vocab_glossario and norm:
             toks = norm.split()
             no_glos = sum(1 for t in toks if t in vocab_glossario)
-            if len(toks) >= 4 and no_glos / len(toks) >= 0.7:
+            if len(toks) >= 6 and no_glos / len(toks) >= 0.7:
                 motivos.append("texto formado quase só por termos do glossário: provável alucinação do modelo")
         palavras = [{"i": round(w.start + desloc, 2), "f": round(w.end + desloc, 2), "w": w.word,
                      "p": round(w.probability, 3)} for w in (s.words or [])]
