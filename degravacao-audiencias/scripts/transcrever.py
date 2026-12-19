@@ -41,6 +41,26 @@ def normalizar(t):
     return re.sub(r"[^\w ]", "", t).strip()
 
 
+def ler_wav_16k(caminho):
+    """Lê o WAV 16 kHz/16 bits gerado por preparar_audio.py como array float32.
+
+    Evita a decodificação via PyAV dentro do faster-whisper, que quebra quando as
+    versões das duas bibliotecas não são compatíveis. Retorna None se o WAV não
+    estiver no formato esperado (aí o faster-whisper decodifica sozinho).
+    """
+    import wave
+    try:
+        import numpy as np
+        with wave.open(caminho, "rb") as w:
+            if w.getframerate() != 16000 or w.getsampwidth() != 2:
+                return None
+            ch = w.getnchannels()
+            x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype("float32") / 32768
+        return x.reshape(-1, ch).mean(axis=1) if ch > 1 else x
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def ler_glossario(caminho, limite=900):
     if not caminho:
         return None, None
@@ -94,11 +114,16 @@ def main():
     if hotwords:
         kwargs["hotwords"] = hotwords
     t0 = time.time()
+    entrada = ler_wav_16k(a.audio) if a.audio.lower().endswith(".wav") else a.audio
+    if entrada is None:
+        entrada = a.audio
     try:
-        segs, info = modelo.transcribe(a.audio, **kwargs)
-    except TypeError:
+        segs, info = modelo.transcribe(entrada, **kwargs)
+    except TypeError as e:
+        if "hotwords" not in str(e):
+            raise
         kwargs.pop("hotwords", None)
-        segs, info = modelo.transcribe(a.audio, **kwargs)
+        segs, info = modelo.transcribe(entrada, **kwargs)
 
     dur = info.duration
     print(f"Duração do áudio: {fmt_tempo(dur)} | idioma detectado: {info.language} ({info.language_probability:.2f})",
