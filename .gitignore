@@ -1,0 +1,18 @@
+# pacote gerado (zip da pasta da skill)
+*.skill
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# segredos e configuração local
+.env
+.env.*
+# saídas de trabalho com mídia de processos (dados sigilosos)
+trabalho/
+*.wav
+*.mp4
+*.mkv
+*.webm
+*.mp3
+*.m4a

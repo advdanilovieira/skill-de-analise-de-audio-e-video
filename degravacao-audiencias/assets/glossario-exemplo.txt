@@ -1,0 +1,17 @@
+# Glossário do caso — um termo por linha. Linhas com # são ignoradas.
+# Inclua nomes de todos os participantes, lugares, apelidos e termos técnicos.
+# Mantenha curto (até ~60 termos): só o que o modelo provavelmente erraria.
+Juíza Fulana de Tal
+Promotor Beltrano Souza
+Dr. Danilo Cesário
+Carlos Eduardo Pereira, vulgo "Cadu"
+Policial Militar Sargento Josenildo
+Soldado Wellington
+Neópolis
+Rua Praia de Ponta Negra
+Conjunto Pirangi
+Honda CG 160 Titan
+maconha, cocaína, crack
+art. 33 da Lei 11.343
+auto de prisão em flagrante
+busca pessoal

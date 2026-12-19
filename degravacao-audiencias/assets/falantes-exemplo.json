@@ -1,0 +1,15 @@
+{
+  "rotulos": {
+    "FALANTE_00": "JUIZ(A)",
+    "FALANTE_01": "PROMOTOR(A)",
+    "FALANTE_02": "DEFESA (Dr. Danilo Cesário)",
+    "FALANTE_03": "TESTEMUNHA (Sgt. Josenildo)",
+    "FALANTE_04": "RÉU (Carlos Eduardo Pereira)"
+  },
+  "ajustes": [
+    {"inicio": "00:41:10", "fim": "00:41:25", "falante": "[provavelmente] SERVIDOR(A)"}
+  ],
+  "segmentos": {
+    "152": "PROMOTOR(A)"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "titulo": "TERMO DE DEGRAVAÇÃO DE AUDIÊNCIA",
+  "processo": "0800000-00.2025.8.20.0001",
+  "juizo": "Xª Vara Criminal da Comarca de Natal/RN",
+  "classe": "Ação Penal — Procedimento Ordinário",
+  "ato": "Audiência de instrução e julgamento",
+  "data": "10/12/2026",
+  "horario": "09h00",
+  "modalidade": "Telepresencial (videoconferência)",
+  "plataforma": "Microsoft Teams",
+  "partes": [
+    {"polo": "Autor", "nome": "Ministério Público do Estado do Rio Grande do Norte"},
+    {"polo": "Réu", "nome": "Nome do Réu"}
+  ],
+  "participantes": [
+    {"papel": "JUIZ(A)", "nome": ""},
+    {"papel": "PROMOTOR(A)", "nome": ""},
+    {"papel": "DEFESA", "nome": "Dr. Danilo Cesário"},
+    {"papel": "RÉU", "nome": ""},
+    {"papel": "TESTEMUNHA DE ACUSAÇÃO", "nome": ""}
+  ],
+  "midias": [],
+  "tipo": "literal",
+  "elaborado_por": "Escritório Danilo Cesário",
+  "observacoes": "",
+  "fonte": "Times New Roman",
+  "tamanho_fonte": 12
+}
